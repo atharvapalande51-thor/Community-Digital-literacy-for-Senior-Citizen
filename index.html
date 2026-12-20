@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SurakshaPay — Safe Payment Guide & Simulator for Seniors</title>
+  <style>
+    :root {
+      --primary: #0b5394;
+      --accent: #137333;
+      --danger: #c5221f;
+      --bg: #f4f8fc;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); font-size: 18px; line-height: 1.5; padding-bottom: 40px; }
+    body.large-text { font-size: 22px; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #0f766e);
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+    }
+    header h1 { font-size: 1.8rem; margin-bottom: 6px; }
+    header p { font-size: 1rem; opacity: 0.95; max-width: 720px; margin: 0 auto 12px; }
+
+    .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .ctrl-btn {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 2px solid #fff;
+      padding: 8px 16px;
+      border-radius: 25px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ctrl-btn.active { background: #fff; color: var(--primary); }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+
+    .golden-rule {
+      background: #fef3c7;
+      border-left: 6px solid #d97706;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-weight: 700;
+      color: #92400e;
+    }
+
+    nav.tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 600px) { nav.tabs { grid-template-columns: 1fr; } }
+
+    .tab-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      padding: 14px 10px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .card h2 { color: var(--primary); margin-bottom: 10px; font-size: 1.3rem; }
+    .card h3 { margin-bottom: 6px; font-size: 1.1rem; }
+
+    .prob-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .prob-card { border-top: 5px solid var(--primary); }
+
+    label { display: block; font-weight: 700; margin: 10px 0 4px; }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.05rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .btn-pay {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .status-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      display: none;
+    }
+    .status-ok { background: #dcfce7; color: #166534; border: 2px solid #16a34a; }
+    .status-err { background: #fee2e2; color: #991b1b; border: 2px solid #dc2626; }
+
+    .quiz-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      margin-top: 8px;
+      font-size: 1rem;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .quiz-btn:hover { background: #e0f2fe; }
+
+    footer { text-align: center; margin-top: 24px; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title">SurakshaPay — Senior Safe Payment Guide</h1>
+    <p id="subtitle">Practice digital payments safely with zero risk, big buttons, and scam protection.</p>
+    <div class="controls">
+      <button class="ctrl-btn" id="langBtn">हिंदी / EN</button>
+      <button class="ctrl-btn" id="fontBtn">A+ Big Text</button>
+      <button class="ctrl-btn" id="speakBtn">Read Aloud</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="golden-rule" id="goldenRule">
+      Golden Security Rule: Entering your UPI PIN ALWAYS sends money OUT of your bank account. You NEVER need a PIN to receive money.
+    </div>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="sim">1. Practice Payment (Safe)</button>
+      <button class="tab-btn" data-tab="problems">2. Problems & Solutions</button>
+      <button class="tab-btn" data-tab="scam">3. Scam Check Quiz</button>
+    </nav>
+
+    <!-- Tab 1: Safe Payment Simulator -->
+    <section id="sim" class="panel active">
+      <div class="card">
+        <h2>Safe UPI Payment Practice (₹1 to ₹1,000 Limit)</h2>
+        <p>No real money is used here. Practice slowly without any timeout pressure.</p>
+
+        <label for="receiver">Select Who You Are Paying</label>
+        <select id="receiver">
+          <option value="Electricity Bill (MSEDCL)">Electricity Bill (MSEDCL)</option>
+          <option value="Medical Store (Local Pharmacy)">Medical Store (Local Pharmacy)</option>
+          <option value="Family Member (Practice Test)">Family Member (Practice Test)</option>
+        </select>
+
+        <label for="amount">Amount in ₹ (Max ₹1,000 safety cap)</label>
+        <input type="number" id="amount" value="1" min="1" max="5000" />
+
+        <label for="pin">Enter Demo 4-Digit PIN (Use 1234)</label>
+        <input type="password" id="pin" maxlength="4" placeholder="1234" />
+
+        <button class="btn-pay" id="payBtn">Confirm & Practice Payment</button>
+        <div class="status-box" id="payStatus"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Problems & Solutions -->
+    <section id="problems" class="panel">
+      <div class="prob-grid">
+        <div class="card prob-card">
+          <h3>1. Fear of Losing Money</h3>
+          <p><strong>Problem:</strong> Terror that one wrong tap will empty the bank account.</p>
+          <p><strong>Solution:</strong> Set a ₹1,000 single-payment cap and start with a ₹1 test transfer to a family member.</p>
+        </div>
+        <div class="card prob-card">
+          <h3>2. Small Text & Typing Trouble</h3>
+          <p><strong>Problem:</strong> Hard to read tiny text or accidentally hitting two keys together.</p>
+          <p><strong>Solution:</strong> Use Extra-Large Font Mode, high-contrast buttons, and voice-to-text input.</p>
+        </div>
+        <div class="card prob-card">
+          <h3>3. Short Timeouts & OTP Stress</h3>
+          <p><strong>Problem:</strong> Apps log out or time out before typing long passwords/OTPs.</p>
+          <p><strong>Solution:</strong> Increase screen lock time to 5 minutes and enable fingerprint/biometric login.</p>
+        </div>
+        <div class="card prob-card">
+          <h3>4. Fake Calls & Phishing Links</h3>
+          <p><strong>Problem:</strong> Scammers claim "enter PIN to get refund or cashback."</p>
+          <p><strong>Solution:</strong> Never share OTP/PIN on phone calls. Always verify the receiver's name first.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Scam Quiz -->
+    <section id="scam" class="panel">
+      <div class="card">
+        <h2>Quick Scam Safety Check</h2>
+        <p><strong>Situation:</strong> Someone calls saying "I sent ₹2,000 by mistake. Please enter your UPI PIN to receive/return it." What should you do?</p>
+        <button class="quiz-btn" onclick="checkQuiz(false)">A) Enter my UPI PIN so I can check my balance.</button>
+        <button class="quiz-btn" onclick="checkQuiz(true)">B) Hang up immediately. PIN is only for sending money OUT.</button>
+        <button class="quiz-btn" onclick="checkQuiz(false)">C) Click the link they sent on WhatsApp.</button>
+        <div class="status-box" id="quizStatus"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    SurakshaPay Demo • Community Digital Literacy Project for Senior Citizens
+  </footer>
+
+  <script>
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Big Text Toggle
+    document.getElementById("fontBtn").addEventListener("click", e => {
+      document.body.classList.toggle("large-text");
+      e.target.classList.toggle("active");
+    });
+
+    // Hindi / English Toggle
+    let hi = false;
+    document.getElementById("langBtn").addEventListener("click", e => {
+      hi = !hi;
+      e.target.classList.toggle("active", hi);
+      document.getElementById("title").textContent = hi
+        ? "सुरक्षापे — वरिष्ठ नागरिक सुरक्षित पेमेंट गाइड"
+        : "SurakshaPay — Senior Safe Payment Guide";
+      document.getElementById("subtitle").textContent = hi
+        ? "बिना किसी डर के बड़े बटन और ₹1 टेस्ट के साथ ऑनलाइन पेमेंट सीखें।"
+        : "Practice digital payments safely with zero risk, big buttons, and scam protection.";
+      document.getElementById("goldenRule").textContent = hi
+        ? "सुनहरा सुरक्षा नियम: UPI PIN डालने से पैसा हमेशा खाते से बाहर जाता है। पैसा पाने के लिए PIN की कभी जरूरत नहीं होती।"
+        : "Golden Security Rule: Entering your UPI PIN ALWAYS sends money OUT of your bank account. You NEVER need a PIN to receive money.";
+    });
+
+    // Read Aloud
+    document.getElementById("speakBtn").addEventListener("click", () => {
+      const text = document.getElementById("goldenRule").textContent;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = hi ? "hi-IN" : "en-IN";
+        window.speechSynthesis.speak(utter);
+      }
+    });
+
+    // Safe Payment Simulation
+    document.getElementById("payBtn").addEventListener("click", () => {
+      const receiver = document.getElementById("receiver").value;
+      const amt = Number(document.getElementById("amount").value);
+      const pin = document.getElementById("pin").value.trim();
+      const box = document.getElementById("payStatus");
+
+      box.style.display = "block";
+      if (!amt || amt < 1) {
+        box.className = "status-box status-err";
+        box.textContent = "Please enter an amount of at least ₹1.";
+      } else if (amt > 1000) {
+        box.className = "status-box status-err";
+        box.textContent = "Safety Alert! Blocked because amount exceeds your ₹1,000 senior safety cap.";
+      } else if (pin !== "1234") {
+        box.className = "status-box status-err";
+        box.textContent = "Wrong demo PIN. Please enter 1234 to practice safely.";
+      } else {
+        box.className = "status-box status-ok";
+        box.textContent = `Practice Successful! You safely sent demo ₹${amt} to ${receiver}. No real money was deducted.`;
+      }
+    });
+
+    // Quiz
+    window.checkQuiz = function(isCorrect) {
+      const box = document.getElementById("quizStatus");
+      box.style.display = "block";
+      if (isCorrect) {
+        box.className = "status-box status-ok";
+        box.textContent = "Correct! Never enter your PIN or click unknown links on a phone call.";
+      } else {
+        box.className = "status-box status-err";
+        box.textContent = "Be careful! Entering your PIN or clicking links will send your money OUT to the scammer.";
+      }
+    };
+  </script>
+</body>
+</html>
