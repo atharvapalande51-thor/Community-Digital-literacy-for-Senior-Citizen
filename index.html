@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SurakshaPay — Safe Payment Guide & Simulator for Seniors</title>
+  <title>SurakshaPay — Safe Payment Guide & QR Simulator for Seniors</title>
   <style>
     :root {
       --primary: #0b5394;
       --accent: #137333;
+      --warn: #b45309;
       --danger: #c5221f;
       --bg: #f4f8fc;
       --card: #ffffff;
@@ -27,7 +28,7 @@
       text-align: center;
     }
     header h1 { font-size: 1.8rem; margin-bottom: 6px; }
-    header p { font-size: 1rem; opacity: 0.95; max-width: 720px; margin: 0 auto 12px; }
+    header p { font-size: 1rem; opacity: 0.95; max-width: 740px; margin: 0 auto 12px; }
 
     .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
     .ctrl-btn {
@@ -42,7 +43,7 @@
     }
     .ctrl-btn.active { background: #fff; color: var(--primary); }
 
-    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 920px; margin: 0 auto; padding: 16px; }
 
     .golden-rule {
       background: #fef3c7;
@@ -60,7 +61,7 @@
       gap: 10px;
       margin-bottom: 18px;
     }
-    @media (max-width: 600px) { nav.tabs { grid-template-columns: 1fr; } }
+    @media (max-width: 650px) { nav.tabs { grid-template-columns: 1fr; } }
 
     .tab-btn {
       background: var(--card);
@@ -87,6 +88,41 @@
     .card h2 { color: var(--primary); margin-bottom: 10px; font-size: 1.3rem; }
     .card h3 { margin-bottom: 6px; font-size: 1.1rem; }
 
+    .scanner-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    video {
+      width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      background: #000;
+      display: none;
+      margin-top: 10px;
+    }
+    .qr-presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .preset-btn {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #64748b;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn:hover { background: #334155; }
+
     .prob-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
     .prob-card { border-top: 5px solid var(--primary); }
 
@@ -99,9 +135,10 @@
       border-radius: 10px;
     }
 
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
     .btn-pay {
-      width: 100%;
-      margin-top: 14px;
+      flex: 1;
+      min-width: 220px;
       padding: 14px;
       background: var(--accent);
       color: #fff;
@@ -109,6 +146,16 @@
       border-radius: 12px;
       font-size: 1.15rem;
       font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-cam {
+      padding: 12px 16px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -120,8 +167,11 @@
       display: none;
     }
     .status-ok { background: #dcfce7; color: #166534; border: 2px solid #16a34a; }
+    .status-warn { background: #fef3c7; color: #92400e; border: 2px solid #d97706; }
     .status-err { background: #fee2e2; color: #991b1b; border: 2px solid #dc2626; }
 
+    .quiz-item { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .quiz-item:last-child { border-bottom: none; margin-bottom: 0; }
     .quiz-btn {
       display: block;
       width: 100%;
@@ -136,14 +186,23 @@
       font-weight: 600;
     }
     .quiz-btn:hover { background: #e0f2fe; }
+    .quiz-score {
+      background: #eff6ff;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
 
     footer { text-align: center; margin-top: 24px; color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
 <body>
   <header>
-    <h1 id="title">SurakshaPay — Senior Safe Payment Guide</h1>
-    <p id="subtitle">Practice digital payments safely with zero risk, big buttons, and scam protection.</p>
+    <h1 id="title">SurakshaPay — Senior Safe Payment & QR Guide</h1>
+    <p id="subtitle">Practice UPI QR scanning & payments safely (₹1 to ₹10,000+ cap) with big buttons and scam quizzes.</p>
     <div class="controls">
       <button class="ctrl-btn" id="langBtn">हिंदी / EN</button>
       <button class="ctrl-btn" id="fontBtn">A+ Big Text</button>
@@ -153,30 +212,52 @@
 
   <div class="container">
     <div class="golden-rule" id="goldenRule">
-      Golden Security Rule: Entering your UPI PIN ALWAYS sends money OUT of your bank account. You NEVER need a PIN to receive money.
+      Golden Security Rule: Entering your UPI PIN ALWAYS sends money OUT of your bank account. Scanning a QR code to pay should NEVER ask for a PIN to receive money.
     </div>
 
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="sim">1. Practice Payment (Safe)</button>
+      <button class="tab-btn active" data-tab="sim">1. QR Scan & Pay (Safe)</button>
       <button class="tab-btn" data-tab="problems">2. Problems & Solutions</button>
-      <button class="tab-btn" data-tab="scam">3. Scam Check Quiz</button>
+      <button class="tab-btn" data-tab="scam">3. Scam Quizzes (4)</button>
     </nav>
 
-    <!-- Tab 1: Safe Payment Simulator -->
+    <!-- Tab 1: QR Scanner & Safe Payment Simulator -->
     <section id="sim" class="panel active">
       <div class="card">
-        <h2>Safe UPI Payment Practice (₹1 to ₹1,000 Limit)</h2>
-        <p>No real money is used here. Practice slowly without any timeout pressure.</p>
+        <h2>UPI QR Scanner & Safe Payment Practice (Cap: ₹10,000)</h2>
+        <p>No real money is deducted. Choose a Family Member or simulate scanning a QR code first.</p>
+
+        <div class="scanner-box">
+          <div><strong>Demo QR Scanner</strong> — Camera scan (if supported) or tap a sample QR below:</div>
+          <div class="btn-row" style="justify-content:center;">
+            <button class="btn-cam" id="startCamBtn">Start Camera QR Scan</button>
+            <button class="btn-cam" id="stopCamBtn" style="background:#475569; display:none;">Stop Camera</button>
+          </div>
+          <video id="qrVideo" playsinline></video>
+          <div class="qr-presets">
+            <button class="preset-btn" onclick="scanPreset('Family Member (Ramesh / Son)', 'family@upi', 500)">Scan QR: Family Member</button>
+            <button class="preset-btn" onclick="scanPreset('Family Member (Medical Help)', 'son.care@upi', 1500)">Scan QR: Family ₹1,500</button>
+            <button class="preset-btn" onclick="scanPreset('Electricity Bill (MSEDCL)', 'msedcl@bbps', 1850)">Scan QR: Electricity Bill</button>
+            <button class="preset-btn" onclick="scanPreset('Local Pharmacy', 'apollo.demo@upi', 650)">Scan QR: Pharmacy</button>
+          </div>
+          <div id="scanResult" style="margin-top:10px; font-size:0.95rem; color:#86efac;">Scanned UPI: family@upi (Family Member)</div>
+        </div>
 
         <label for="receiver">Select Who You Are Paying</label>
         <select id="receiver">
+          <option value="Family Member (Practice Test)">Family Member (Practice Test)</option>
+          <option value="Family Member (Ramesh / Son)">Family Member (Ramesh / Son)</option>
           <option value="Electricity Bill (MSEDCL)">Electricity Bill (MSEDCL)</option>
           <option value="Medical Store (Local Pharmacy)">Medical Store (Local Pharmacy)</option>
-          <option value="Family Member (Practice Test)">Family Member (Practice Test)</option>
         </select>
 
-        <label for="amount">Amount in ₹ (Max ₹1,000 safety cap)</label>
-        <input type="number" id="amount" value="1" min="1" max="5000" />
+        <label for="amount">Amount in ₹ (1000+ supported, Safety Cap: ₹10,000)</label>
+        <input type="number" id="amount" value="1500" min="1" max="50000" />
+
+        <label style="display:flex; align-items:center; gap:8px; font-weight:600; margin-top:10px;">
+          <input type="checkbox" id="confirmHigh" style="width:auto; transform:scale(1.3);" />
+          <span>I verified the receiver name for payments above ₹1,000</span>
+        </label>
 
         <label for="pin">Enter Demo 4-Digit PIN (Use 1234)</label>
         <input type="password" id="pin" maxlength="4" placeholder="1234" />
@@ -191,42 +272,66 @@
       <div class="prob-grid">
         <div class="card prob-card">
           <h3>1. Fear of Losing Money</h3>
-          <p><strong>Problem:</strong> Terror that one wrong tap will empty the bank account.</p>
-          <p><strong>Solution:</strong> Set a ₹1,000 single-payment cap and start with a ₹1 test transfer to a family member.</p>
+          <p><strong>Problem:</strong> Anxiety that one wrong tap or QR scan will drain savings.</p>
+          <p><strong>Solution:</strong> Practice with Family Member transfers first, verify UPI name, and set app limits.</p>
         </div>
         <div class="card prob-card">
           <h3>2. Small Text & Typing Trouble</h3>
-          <p><strong>Problem:</strong> Hard to read tiny text or accidentally hitting two keys together.</p>
-          <p><strong>Solution:</strong> Use Extra-Large Font Mode, high-contrast buttons, and voice-to-text input.</p>
+          <p><strong>Problem:</strong> Tiny fonts and accidental double-taps on keypads.</p>
+          <p><strong>Solution:</strong> Use A+ Big Text mode, large confirmation buttons, and voice-to-text.</p>
         </div>
         <div class="card prob-card">
           <h3>3. Short Timeouts & OTP Stress</h3>
-          <p><strong>Problem:</strong> Apps log out or time out before typing long passwords/OTPs.</p>
-          <p><strong>Solution:</strong> Increase screen lock time to 5 minutes and enable fingerprint/biometric login.</p>
+          <p><strong>Problem:</strong> Sessions expire before seniors finish reading prompts.</p>
+          <p><strong>Solution:</strong> Extend device lock timers and use biometric unlock where safe.</p>
         </div>
         <div class="card prob-card">
-          <h3>4. Fake Calls & Phishing Links</h3>
-          <p><strong>Problem:</strong> Scammers claim "enter PIN to get refund or cashback."</p>
-          <p><strong>Solution:</strong> Never share OTP/PIN on phone calls. Always verify the receiver's name first.</p>
+          <h3>4. Fake QR & Call Scams</h3>
+          <p><strong>Problem:</strong> Scammers send "refund QR codes" or ask for screen sharing.</p>
+          <p><strong>Solution:</strong> Reject PIN prompts on incoming/refund QRs and never share OTPs.</p>
         </div>
       </div>
     </section>
 
-    <!-- Tab 3: Scam Quiz -->
+    <!-- Tab 3: Multiple Scam Quizzes -->
     <section id="scam" class="panel">
       <div class="card">
-        <h2>Quick Scam Safety Check</h2>
-        <p><strong>Situation:</strong> Someone calls saying "I sent ₹2,000 by mistake. Please enter your UPI PIN to receive/return it." What should you do?</p>
-        <button class="quiz-btn" onclick="checkQuiz(false)">A) Enter my UPI PIN so I can check my balance.</button>
-        <button class="quiz-btn" onclick="checkQuiz(true)">B) Hang up immediately. PIN is only for sending money OUT.</button>
-        <button class="quiz-btn" onclick="checkQuiz(false)">C) Click the link they sent on WhatsApp.</button>
-        <div class="status-box" id="quizStatus"></div>
+        <h2>Senior Payment Safety Quizzes (4 Questions)</h2>
+        <div class="quiz-score" id="quizScore">Score: 0 / 4 answered</div>
+
+        <div class="quiz-item" data-qid="q1">
+          <p><strong>Q1.</strong> Someone calls saying "I sent ₹2,000 by mistake. Enter your UPI PIN to receive it." What do you do?</p>
+          <button class="quiz-btn" onclick="answerQuiz('q1', false, this)">A) Enter my UPI PIN to accept the money.</button>
+          <button class="quiz-btn" onclick="answerQuiz('q1', true, this)">B) Refuse and hang up — PIN only sends money OUT.</button>
+          <div class="status-box" id="fb-q1"></div>
+        </div>
+
+        <div class="quiz-item" data-qid="q2">
+          <p><strong>Q2.</strong> You scan a QR code at a shop and the app shows a different name than the shopkeeper. What is safest?</p>
+          <button class="quiz-btn" onclick="answerQuiz('q2', true, this)">A) Stop and confirm the name with the shopkeeper before paying.</button>
+          <button class="quiz-btn" onclick="answerQuiz('q2', false, this)">B) Pay immediately since the QR scanned.</button>
+          <div class="status-box" id="fb-q2"></div>
+        </div>
+
+        <div class="quiz-item" data-qid="q3">
+          <p><strong>Q3.</strong> A caller asks you to install a remote-help app or turn on screen sharing to fix a failed UPI payment.</p>
+          <button class="quiz-btn" onclick="answerQuiz('q3', false, this)">A) Turn on screen sharing so they can see my PIN.</button>
+          <button class="quiz-btn" onclick="answerQuiz('q3', true, this)">B) Decline immediately and check with a trusted family member or bank branch.</button>
+          <div class="status-box" id="fb-q3"></div>
+        </div>
+
+        <div class="quiz-item" data-qid="q4">
+          <p><strong>Q4.</strong> You are paying a ₹1,850 electricity bill for the first time on UPI.</p>
+          <button class="quiz-btn" onclick="answerQuiz('q4', true, this)">A) Verify biller details, confirm amount above ₹1,000, then enter PIN.</button>
+          <button class="quiz-btn" onclick="answerQuiz('q4', false, this)">B) Share your 6-digit SMS OTP with the agent on WhatsApp.</button>
+          <div class="status-box" id="fb-q4"></div>
+        </div>
       </div>
     </section>
   </div>
 
   <footer>
-    SurakshaPay Demo • Community Digital Literacy Project for Senior Citizens
+    SurakshaPay Demo • Community Digital Literacy for Senior Citizens
   </footer>
 
   <script>
@@ -252,14 +357,14 @@
       hi = !hi;
       e.target.classList.toggle("active", hi);
       document.getElementById("title").textContent = hi
-        ? "सुरक्षापे — वरिष्ठ नागरिक सुरक्षित पेमेंट गाइड"
-        : "SurakshaPay — Senior Safe Payment Guide";
+        ? "सुरक्षापे — वरिष्ठ नागरिक सुरक्षित पेमेंट व QR गाइड"
+        : "SurakshaPay — Senior Safe Payment & QR Guide";
       document.getElementById("subtitle").textContent = hi
-        ? "बिना किसी डर के बड़े बटन और ₹1 टेस्ट के साथ ऑनलाइन पेमेंट सीखें।"
-        : "Practice digital payments safely with zero risk, big buttons, and scam protection.";
+        ? "₹1 से ₹10,000+ सीमा के साथ सुरक्षित UPI QR स्कैन और पेमेंट का अभ्यास करें।"
+        : "Practice UPI QR scanning & payments safely (₹1 to ₹10,000+ cap) with big buttons and scam quizzes.";
       document.getElementById("goldenRule").textContent = hi
-        ? "सुनहरा सुरक्षा नियम: UPI PIN डालने से पैसा हमेशा खाते से बाहर जाता है। पैसा पाने के लिए PIN की कभी जरूरत नहीं होती।"
-        : "Golden Security Rule: Entering your UPI PIN ALWAYS sends money OUT of your bank account. You NEVER need a PIN to receive money.";
+        ? "सुनहरा सुरक्षा नियम: UPI PIN डालने से पैसा हमेशा खाते से बाहर जाता है। QR स्कैन करते समय नाम ज़रूर जांचें।"
+        : "Golden Security Rule: Entering your UPI PIN ALWAYS sends money OUT of your bank account. Scanning a QR code to pay should NEVER ask for a PIN to receive money.";
     });
 
     // Read Aloud
@@ -273,40 +378,116 @@
       }
     });
 
-    // Safe Payment Simulation
+    // QR Preset Selection
+    window.scanPreset = function(receiver, upi, amt) {
+      const select = document.getElementById("receiver");
+      const exists = Array.from(select.options).some(o => o.value === receiver);
+      if (!exists) {
+        const opt = document.createElement("option");
+        opt.value = receiver;
+        opt.textContent = receiver;
+        select.appendChild(opt);
+      }
+      select.value = receiver;
+      document.getElementById("amount").value = amt;
+      document.getElementById("scanResult").textContent = `Scanned UPI: ${upi} (${receiver})`;
+    };
+
+    // Optional Camera QR Scan (BarcodeDetector)
+    let stream = null;
+    let scanTimer = null;
+    const video = document.getElementById("qrVideo");
+    const startBtn = document.getElementById("startCamBtn");
+    const stopBtn = document.getElementById("stopCamBtn");
+
+    startBtn.addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById("scanResult").textContent = "Camera not available here — use the sample QR buttons above.";
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        video.srcObject = stream;
+        video.style.display = "block";
+        await video.play();
+        startBtn.style.display = "none";
+        stopBtn.style.display = "inline-block";
+
+        if ("BarcodeDetector" in window) {
+          const detector = new BarcodeDetector({ formats: ["qr_code"] });
+          scanTimer = setInterval(async () => {
+            try {
+              const codes = await detector.detect(video);
+              if (codes.length > 0) {
+                document.getElementById("scanResult").textContent = `Detected QR: ${codes[0].rawValue}`;
+                stopCamera();
+              }
+            } catch (_) {}
+          }, 500);
+        } else {
+          document.getElementById("scanResult").textContent = "Camera opened (manual check mode). Tap a sample QR preset to fill details.";
+        }
+      } catch (err) {
+        document.getElementById("scanResult").textContent = "Camera permission denied or unavailable — use sample QR buttons.";
+      }
+    });
+
+    function stopCamera() {
+      if (scanTimer) clearInterval(scanTimer);
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      video.style.display = "none";
+      startBtn.style.display = "inline-block";
+      stopBtn.style.display = "none";
+    }
+    stopBtn.addEventListener("click", stopCamera);
+
+    // Safe Payment Simulation (1000+ supported, ₹10,000 cap)
     document.getElementById("payBtn").addEventListener("click", () => {
       const receiver = document.getElementById("receiver").value;
       const amt = Number(document.getElementById("amount").value);
       const pin = document.getElementById("pin").value.trim();
+      const highConfirmed = document.getElementById("confirmHigh").checked;
       const box = document.getElementById("payStatus");
 
       box.style.display = "block";
       if (!amt || amt < 1) {
         box.className = "status-box status-err";
         box.textContent = "Please enter an amount of at least ₹1.";
-      } else if (amt > 1000) {
+      } else if (amt > 10000) {
         box.className = "status-box status-err";
-        box.textContent = "Safety Alert! Blocked because amount exceeds your ₹1,000 senior safety cap.";
+        box.textContent = "Safety Cap Reached! Blocked because amount exceeds the ₹10,000 senior demo limit.";
+      } else if (amt > 1000 && !highConfirmed) {
+        box.className = "status-box status-warn";
+        box.textContent = "Amount is above ₹1,000. Please tick the receiver verification checkbox first.";
       } else if (pin !== "1234") {
         box.className = "status-box status-err";
         box.textContent = "Wrong demo PIN. Please enter 1234 to practice safely.";
       } else {
         box.className = "status-box status-ok";
-        box.textContent = `Practice Successful! You safely sent demo ₹${amt} to ${receiver}. No real money was deducted.`;
+        box.textContent = `Practice Successful! Demo ₹${amt.toLocaleString("en-IN")} sent to ${receiver}. No real money was deducted.`;
       }
     });
 
-    // Quiz
-    window.checkQuiz = function(isCorrect) {
-      const box = document.getElementById("quizStatus");
-      box.style.display = "block";
+    // Multi-Question Quiz Scoring
+    const quizResults = {};
+    window.answerQuiz = function(qid, isCorrect, btnEl) {
+      const parent = btnEl.closest(".quiz-item");
+      parent.querySelectorAll(".quiz-btn").forEach(b => b.style.borderColor = "#cbd5e1");
+      btnEl.style.borderColor = isCorrect ? "#16a34a" : "#dc2626";
+
+      const fb = document.getElementById("fb-" + qid);
+      fb.style.display = "block";
       if (isCorrect) {
-        box.className = "status-box status-ok";
-        box.textContent = "Correct! Never enter your PIN or click unknown links on a phone call.";
+        fb.className = "status-box status-ok";
+        fb.textContent = "Correct! Safe decision.";
+        quizResults[qid] = true;
       } else {
-        box.className = "status-box status-err";
-        box.textContent = "Be careful! Entering your PIN or clicking links will send your money OUT to the scammer.";
+        fb.className = "status-box status-err";
+        fb.textContent = "Risky choice! Never share PIN/OTP or pay without verifying the receiver.";
+        quizResults[qid] = false;
       }
+      const correctCount = Object.values(quizResults).filter(Boolean).length;
+      document.getElementById("quizScore").textContent = `Score: ${correctCount} / 4 correct (${Object.keys(quizResults).length} answered)`;
     };
   </script>
 </body>
